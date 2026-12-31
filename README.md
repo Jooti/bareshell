@@ -54,7 +54,8 @@ Choose full weekdays, regular date formats, or compact year-free formats.
   event. Recurring events display normally and edit in your calendar app.
 - **Your appearance:** System, Dark, Light, Terminal Green, and Neutral Gray
   color themes with real previews. Font selection is a separate group:
-  Monospace by default, or System Sans.
+  Monospace by default, or System Sans. Font size offers Extra Small, Small,
+  Default, Large, and Extra Large, relative to Android's font size.
 - **Text that fits:** RTL/LTR names and notes, system font scaling, scrollable
   layouts, and accessible text actions.
 - **Local by design:** tasks, preferences, and contact scores stay on the device

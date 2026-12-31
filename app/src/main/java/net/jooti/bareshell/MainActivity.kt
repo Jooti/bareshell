@@ -96,6 +96,10 @@ class MainActivity : Activity() {
     private val searchWork = Runnable { filterSearch() }
     private val permissionState by lazy { getSharedPreferences("permission_state", MODE_PRIVATE) }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.fontSizeContext())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         appliedSettings = (SettingsStore(applicationContext).load() as? SettingsRead.Ready)?.settings ?: LauncherSettings()
         applyAppearance(appliedSettings)
@@ -335,7 +339,8 @@ class MainActivity : Activity() {
         private fun reloadPreferences() {
             loadListSettings()
             if (listSettings.appearanceTheme != appliedSettings.appearanceTheme ||
-                listSettings.appearanceFont != appliedSettings.appearanceFont) {
+                listSettings.appearanceFont != appliedSettings.appearanceFont ||
+                listSettings.appearanceFontSize != appliedSettings.appearanceFontSize) {
                 recreate()
                 return
             }

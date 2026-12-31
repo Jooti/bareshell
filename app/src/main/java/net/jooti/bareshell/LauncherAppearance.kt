@@ -10,6 +10,15 @@ import android.util.TypedValue
 internal fun Context.isNightAppearance(): Boolean =
     resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
+internal fun Context.fontSizeContext(): Context {
+    val size = (SettingsStore(this).load() as? SettingsRead.Ready)?.settings?.appearanceFontSize
+        ?: AppearanceFontSize.DEFAULT
+    if (size == AppearanceFontSize.DEFAULT) return this
+    return createConfigurationContext(Configuration().apply {
+        fontScale = applicationContext.resources.configuration.fontScale * size.scale
+    })
+}
+
 internal fun Activity.applyAppearance(settings: LauncherSettings) {
     val chosen = if (settings.appearanceTheme == AppearanceTheme.SYSTEM) {
         if (isNightAppearance()) AppearanceTheme.DARK else AppearanceTheme.LIGHT
@@ -52,6 +61,15 @@ internal val AppearanceTheme.labelRes: Int
 
 internal val AppearanceFont.labelRes: Int
     get() = if (this == AppearanceFont.MONOSPACE) R.string.font_monospace else R.string.font_system
+
+internal val AppearanceFontSize.labelRes: Int
+    get() = when (this) {
+        AppearanceFontSize.EXTRA_SMALL -> R.string.font_size_extra_small
+        AppearanceFontSize.SMALL -> R.string.font_size_small
+        AppearanceFontSize.DEFAULT -> R.string.font_size_default
+        AppearanceFontSize.LARGE -> R.string.font_size_large
+        AppearanceFontSize.EXTRA_LARGE -> R.string.font_size_extra_large
+    }
 
 internal val AppearanceFont.typeface: Typeface
     get() = if (this == AppearanceFont.MONOSPACE) Typeface.MONOSPACE else Typeface.SANS_SERIF

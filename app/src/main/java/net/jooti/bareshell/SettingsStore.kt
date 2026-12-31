@@ -19,6 +19,7 @@ internal class SettingsStore(context: Context) {
             .putInt("close_contacts_count", settings.closeContactsCount)
             .putString("appearance_theme", settings.appearanceTheme.name)
             .putString("appearance_font", settings.appearanceFont.name)
+            .putString("appearance_font_size", settings.appearanceFontSize.name)
         settings.calendarValues().forEach { (key, value) ->
             when (value) {
                 is String -> editor.putString(key, value)

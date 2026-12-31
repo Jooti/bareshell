@@ -113,6 +113,10 @@ class SettingsActivity : Activity() {
     private var calendarChooserWanted = false
     private var calendarDialog: AlertDialog? = null
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.fontSizeContext())
+    }
+
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         appliedSettings = (SettingsStore(applicationContext).load() as? SettingsRead.Ready)?.settings ?: LauncherSettings()
@@ -190,7 +194,8 @@ class SettingsActivity : Activity() {
 
     private fun render() {
         if (work.settings.appearanceTheme != appliedSettings.appearanceTheme ||
-            work.settings.appearanceFont != appliedSettings.appearanceFont) {
+            work.settings.appearanceFont != appliedSettings.appearanceFont ||
+            work.settings.appearanceFontSize != appliedSettings.appearanceFontSize) {
             recreate()
             return
         }
@@ -286,6 +291,23 @@ class SettingsActivity : Activity() {
                 isSelected = option == work.settings.appearanceFont
                 isEnabled = !work.busy
                 onTextClick { if (!work.busy && option != work.settings.appearanceFont) work.save(work.settings.copy(appearanceFont = option)) }
+            })
+        }
+        appearanceGroup(R.string.font_size_title, R.id.font_size_heading,
+            R.string.font_size_explanation, R.id.font_size_explanation)
+        AppearanceFontSize.entries.forEach { option ->
+            body.addView(textLabel(
+                getString(R.string.font_size_option, getString(option.labelRes),
+                    getString(if (option == work.settings.appearanceFontSize) R.string.option_selected else R.string.option_choose)),
+                R.id.font_size_option,
+            ).apply {
+                isSelected = option == work.settings.appearanceFontSize
+                isEnabled = !work.busy
+                onTextClick {
+                    if (!work.busy && option != work.settings.appearanceFontSize) {
+                        work.save(work.settings.copy(appearanceFontSize = option))
+                    }
+                }
             })
         }
         action(getString(R.string.reset_wizard), R.id.settings_reset) {

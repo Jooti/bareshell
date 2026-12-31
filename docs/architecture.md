@@ -27,7 +27,7 @@ JVM tests mirror that package in
 | `TasksPage`, `LauncherTask`, `TaskStore` | Compact task details/actions, separate drafts, pure transition rules, revision-checked SQLite. |
 | `CalendarPage`, `CalendarRepository`, `CalendarModel`, `CalendarDates` | Native agenda/editor, permission-aware provider instances and writes, pure local-day grouping, ICU date display/input. |
 | `PageCache`, `PageCacheStore` | Cache keys, invalidation, and private app/contact snapshots. |
-| `SettingsActivity`, `SettingsStore`, `LauncherSettings` | Retained settings work, durable preferences, separate theme/font controls. |
+| `SettingsActivity`, `SettingsStore`, `LauncherSettings` | Retained settings work, durable preferences, separate theme/font/font-size controls. |
 | `LauncherAppearance`, `AppearancePalette`, `TextViews` | Native themes, previews, palette resolution, and shared text/touch styling. |
 
 ## Work and lifecycle
@@ -61,6 +61,14 @@ edits require Save or Discard and retain navigation protection.
 Settings retains application-context work across recreation. A successful
 durable save updates the UI and broadcasts personalization changes within the
 package. Failed writes keep the previous appearance and report failure.
+
+Both Activities attach a launcher-local configuration context for non-default
+font sizes, before the framework accesses Activity resources. Only fontScale is
+overridden, relative to unmodified application/system resources; Default uses
+the original context. Native SP text, theme-sized inputs, and dialogs therefore
+share Android's font scaling, including nonlinear scaling on newer releases.
+Application resources and external/system UI remain untouched. Font-size changes
+reuse appearance recreation and existing transient state restoration.
 
 Calendar provider work shares a serial application-context worker. Page
 generations discard obsolete results. Provider observation is foreground-only;

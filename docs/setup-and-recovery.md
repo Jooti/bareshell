@@ -216,8 +216,17 @@ so slow swipes and pausing after moving still work.
 - **Monospace** is the default font; **System Sans** restores the previous
   proportional style. Font choices include samples. Theme and font changes
   apply immediately after a successful durable save and persist after restart.
-- **Theme** and **Font** have separate headings,
-  descriptions, and spacing. Choosing one never changes the other.
+- **Font size** offers **Extra Small** (0.75x), **Small** (0.90x), **Default**
+  (1.00x), **Large** (1.15x), and **Extra Large** (1.30x), relative to Android's
+  font scale. Default preserves the existing device-sized text. Android may
+  scale text nonlinearly, so these are not exact glyph-height ratios.
+  A successful save refreshes launcher screens, inputs, and dialogs without a
+  manual restart; the choice persists after restart and reboot. Failed saves
+  keep the previous size and show a retry message.
+- **Theme**, **Font**, and **Font size** have separate headings,
+  descriptions, and spacing. Choosing one never changes the others. The compact
+  alphabet rail still limits text to available space. External apps, system UI,
+  and the keyboard keep their own appearance settings.
 - **Set as default Home** opens Android's Home chooser. Once selected, Settings
   shows **BareShell is your default Home** instead.
 - **Reset wizard** asks for confirmation and resets only Home, enabled-page,

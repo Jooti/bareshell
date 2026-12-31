@@ -68,6 +68,29 @@ class LauncherSettingsTest {
             assertEquals(SettingsRead.Invalid, readSettings(mapOf("appearance_font" to value)))
         }
     }
+
+    @Test
+    fun fontSizeChoicesPreserveOtherSettingsAndLegacyDefaults() {
+        val calendar = CalendarIdentity(12, "local", "LOCAL")
+        val original = LauncherSettings(20, 5, AppearanceTheme.GREEN, AppearanceFont.SYSTEM,
+            listOf(calendar), "persian", calendar, CalendarDateFormat.DAY_MONTH, CalendarWeekday.FULL)
+        val values = original.calendarValues() + mapOf(
+            "top_apps_count" to 20, "close_contacts_count" to 5,
+            "appearance_theme" to AppearanceTheme.GREEN.name, "appearance_font" to AppearanceFont.SYSTEM.name,
+        )
+        assertEquals(SettingsRead.Ready(original), readSettings(values))
+        AppearanceFontSize.entries.forEach { size ->
+            assertEquals(SettingsRead.Ready(original.copy(appearanceFontSize = size)),
+                readSettings(values + ("appearance_font_size" to size.name)))
+        }
+    }
+
+    @Test
+    fun malformedFontSizeIsRejectedInsteadOfSilentlyReset() {
+        listOf("UNKNOWN", "", .75f, 1, true, null).forEach { value ->
+            assertEquals(SettingsRead.Invalid, readSettings(mapOf("appearance_font_size" to value)))
+        }
+    }
     @Test
     fun defaultsAreIndependentAndAllSixChoicesAreSupported() {
         assertEquals(SettingsRead.Ready(LauncherSettings(10, 10)), readSettings(emptyMap<String, Any>()))

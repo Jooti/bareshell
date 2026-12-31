@@ -33,6 +33,9 @@
     <item name="theme_explanation" type="id" />
     <item name="font_heading" type="id" />
     <item name="font_explanation" type="id" />
+    <item name="font_size_heading" type="id" />
+    <item name="font_size_explanation" type="id" />
+    <item name="font_size_option" type="id" />
     <item name="settings_default_home" type="id" />
     <item name="theme_option" type="id" />
     <item name="font_option" type="id" />
