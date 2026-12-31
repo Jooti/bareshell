@@ -2,11 +2,19 @@ package net.jooti.bareshell
 
 import android.animation.ObjectAnimator
 import android.content.Context
+import android.content.ComponentName
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.icu.text.AlphabeticIndex
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.util.LruCache
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +28,7 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import java.util.Locale
+import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 internal data class PageContent(val apps: AppListResult? = null, val contacts: ContactsResult? = null)
@@ -52,6 +61,7 @@ internal class LauncherPages(
         val dimCandidate: Boolean = false,
         val action: (() -> Unit)? = null,
         val hold: (() -> Unit)? = null,
+        val app: AppEntry? = null,
     )
     private data class Frame(val key: String, val top: Int, val color: Int)
     private val rows = mutableListOf<Row>()
@@ -66,6 +76,10 @@ internal class LauncherPages(
     private var restoredAnchor: Pair<String, Int>? = null
     private var active = true
     private var renderGeneration = 0
+    private val iconCache = LruCache<ComponentName, Bitmap>(64)
+    private val pendingIcons = mutableSetOf<ComponentName>()
+    private val iconWorker = if (page == Page.SEARCH) Executors.newSingleThreadExecutor() else null
+    private val iconHandler = Handler(Looper.getMainLooper())
     private val favorites = page == Page.FAV_APPS || page == Page.FAV_CONTACTS
     private val adapter = object : BaseAdapter() {
         override fun getCount(): Int = rows.size
@@ -85,6 +99,7 @@ internal class LauncherPages(
             text.id = row.id
             text.text = row.text
             text.textSize = if (row.id == R.id.app_row || row.id == R.id.contact_row) 24f else 16f
+            bindSearchIcon(text, row.app)
             val selected = row.key == menu.selectedKey
             text.setTextColor(context.appearanceColor(
                 if (row.dimCandidate && menu.expanded && !selected) {
@@ -104,6 +119,12 @@ internal class LauncherPages(
                 )
                 else -> null
             }
+            if (page == Page.SEARCH && row.app != null) {
+                text.contentDescription = context.getString(
+                    R.string.search_app_identity, text.contentDescription, row.app.packageName,
+                )
+            }
+
             val spacer = row.id == R.id.list_spacer
             text.minHeight = if (spacer) 0 else context.dp(56)
             val indent = (text.paint.measureText("00") * row.indent).roundToInt()
@@ -278,6 +299,33 @@ internal class LauncherPages(
         })
     }
 
+    private fun bindSearchIcon(text: TextView, app: AppEntry?) {
+        if (page != Page.SEARCH || app == null) {
+            text.setCompoundDrawablesRelative(null, null, null, null)
+            text.compoundDrawablePadding = 0
+            return
+        }
+        val component = ComponentName(app.packageName, app.activityName)
+        val bitmap = iconCache.get(component)
+        val icon = if (bitmap == null) ColorDrawable(Color.TRANSPARENT) else BitmapDrawable(context.resources, bitmap)
+        icon.setBounds(0, 0, context.dp(28), context.dp(28))
+        icon.alpha = if (menu.expanded && menu.selectedKey != "app:${app.packageName}") 128 else 255
+        text.setCompoundDrawablesRelative(icon, null, null, null)
+        text.compoundDrawablePadding = context.dp(8)
+        if (bitmap == null && pendingIcons.add(component)) {
+            checkNotNull(iconWorker).submit {
+                val loaded = context.loadSearchAppIcon(component)
+                iconHandler.post {
+                    if (active) {
+                        pendingIcons.remove(component)
+                        iconCache.put(component, loaded)
+                        adapter.notifyDataSetChanged()
+                    }
+                }
+            }
+        }
+    }
+
     private fun bucket(name: String): String {
         val bucket = requireNotNull(alphabet.getBucket(alphabet.getBucketIndex(name)))
         return if (bucket.labelType == AlphabeticIndex.Bucket.LabelType.NORMAL) bucket.label else "#"
@@ -285,7 +333,7 @@ internal class LauncherPages(
 
     private fun addApp(next: MutableList<Row>, app: AppEntry) {
         next += Row("app:${app.packageName}", app.label, R.id.app_row, dimCandidate = true,
-            action = { launch(app) }, hold = { holdApp(app) })
+            action = { launch(app) }, hold = { holdApp(app) }, app = app)
         if (menu.options != ItemTarget.App(app.packageName)) return
         addOptions(next, "app:${app.packageName}", listOf(ItemOption.APP_INFO, ItemOption.UP, ItemOption.DOWN),
             { appOption(app, it) })
@@ -509,6 +557,10 @@ internal class LauncherPages(
 
     fun dispose() {
         active = false
+        iconWorker?.shutdownNow()
+        iconHandler.removeCallbacksAndMessages(null)
+        iconCache.evictAll()
+        pendingIcons.clear()
         colorAnimations.values.forEach { it.cancel() }
         colorAnimations.clear()
     }

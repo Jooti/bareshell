@@ -103,6 +103,27 @@ disposable installation on an isolated emulator, never a personal/shared device.
 
 Expect `First-use persistence and overlay checks passed` and instrumentation result code -1.
 
+### Search app icons
+
+Build debug and Android-test APKs, install both on a disposable isolated emulator
+with at least two apps with distinct icons, and run:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --tests net.jooti.bareshell.NameSearchTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+& $adb -s <isolated-device> shell am instrument -w -e search_icons true net.jooti.bareshell.test/net.jooti.bareshell.FirstUseInstrumentation
+```
+
+Require `Search icon identity and recycling checks passed` and instrumentation
+code -1. The runner gives two installed apps identical display names and checks
+that each Search row receives its own grayscale icon, with black/white contrast,
+logical-start placement, package-aware accessibility descriptions, and unchanged
+tap/hold callbacks. It checks icon replacement and clearing when recycling into
+another app, heading, contact, and no-match row; All Apps/Top Apps stay text-only.
+A removed component logs its icon failure and uses Android's default app icon.
+Recheck long names, RTL, large fonts, dark/light/colored themes, scrolling, rapid
+query replacement, returning from launched apps, and leaving Search while icons
+load on API 26 and API 36. Icon loading must not block filtering or steal gestures.
+
 ### Release automation
 
 Run publication/versioning tests without credentials or GitHub writes:

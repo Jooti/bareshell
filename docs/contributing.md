@@ -67,4 +67,5 @@ requirement for everyone.
 
 The reusable logo is [assets/bareshell-logo.svg](assets/bareshell-logo.svg).
 Keep its geometry aligned with the Android vector/adaptive/monochrome resources
-and inside the adaptive-icon safe zone. List pages remain text-only.
+and inside the adaptive-icon safe zone. List pages remain text-only except for
+compact grayscale app icons in Search, which distinguish similar app names.

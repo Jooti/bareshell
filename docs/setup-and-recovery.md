@@ -119,7 +119,7 @@ and explains that BareShell gradually learns favorites.
 | Close Contacts | Up to the selected count (default 10): positive totals of the 50-point star bonus, tap history, and manual points; tap for inline actions. |
 | All Apps | Full alphabetical list of launchable app names; tap to launch. Scrolling reveals an alphabet rail. |
 | All Contacts | System-starred contacts first, alphabetical within each group; tap for inline actions. |
-| Search | App/contact display-name matches as you type; apps first, contacts second. |
+| Search | App/contact display-name matches as you type; apps first with compact grayscale icons, contacts second. |
 | Tasks | Doing, Postponed, Finished, and Canceled tasks, with inline editing and actions. |
 | Calendar | Today plus future event days, with device-calendar events and a minimal editor. |
 

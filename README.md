@@ -2,7 +2,8 @@
 
 ![BareShell logo](docs/assets/bareshell-logo.svg)
 
-A minimal, text-first Android home launcher. No icons in your lists, widgets,
+A minimal, text-first Android home launcher. Compact monochrome app icons in
+Search distinguish similar names; other lists stay text-only. No widgets,
 network access, or background service: just the apps, people, and tasks you need.
 Supports Android 8.0 (API 26) and newer.
 

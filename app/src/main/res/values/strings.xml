@@ -115,6 +115,7 @@
     <string name="font_size_large">Large</string>
     <string name="font_size_extra_large">Extra Large</string>
     <string name="font_size_option">%1$s · %2$s</string>
+    <string name="search_app_identity">%1$s · %2$s</string>
     <string name="default_home_set">Set as default Home</string>
     <string name="default_home_current">Default Home: BareShell</string>
     <string name="default_home_not_now">Not now</string>

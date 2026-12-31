@@ -22,6 +22,7 @@ JVM tests mirror that package in
 | `LauncherConfiguration`, `ConfigurationStore` | Typed pages/gestures, wizard progression, validated private configuration. |
 | `GestureInput`, `GestureRecognition` | Blank-space hit testing, pointer tracking, swipes, and optional foreground shake. |
 | `LauncherPages`, `AlphabetIndex` | Cached text lists, Search input/results, mutually exclusive details/hold options, and alphabet rails. |
+| `SearchAppIcon` | Component-specific grayscale Search app icons with a thin black outline and white backing for contrast. |
 | `AppRepository`, `AppRankingStore`, ranking/frequency models | Eligible apps, additive public usage points, and private package adjustments. |
 | `ContactRepository`, catalog/actions/history models | Permission-aware contacts, validated handoffs, local interaction scoring. |
 | `TasksPage`, `LauncherTask`, `TaskStore` | Compact task details/actions, separate drafts, pure transition rules, revision-checked SQLite. |
@@ -35,6 +36,14 @@ JVM tests mirror that package in
 Catalog/filter work is off the UI thread. Activity-owned generation checks
 prevent obsolete results from updating the current page. Contact details are
 loaded lazily and revalidated after external returns.
+
+Search app rows load their actual launcher-activity icons on a page-owned worker
+and keep at most 64 small bitmaps in memory. Names are not icon cache keys, so
+same-name apps remain distinct. Icons are 28dp, grayscale, outlined, and placed
+at the text's logical start without separate click/accessibility targets.
+Search app descriptions include package names for screen-reader disambiguation.
+Recycled headings, contact rows, and other pages explicitly clear icons.
+Disposal shuts down the worker and clears its cache; no icons are persisted.
 
 App/contact catalog work and ranking writes share a serial worker across
 Activity recreation. Accepted adjustments are not replayed, and pending writes
