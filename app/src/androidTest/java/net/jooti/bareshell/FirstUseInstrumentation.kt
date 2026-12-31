@@ -21,15 +21,29 @@ import android.widget.TextView
 /** Dependency-free device checks. Run only against an isolated test installation. */
 class FirstUseInstrumentation : Instrumentation() {
     private var calendarChecks = false
+    private var fontSizeChecks = false
+    private var searchIconChecks = false
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
         calendarChecks = arguments?.getString("calendar") == "true"
+        fontSizeChecks = arguments?.getString("font_size") == "true"
+        searchIconChecks = arguments?.getString("search_icons") == "true"
         start()
     }
 
     override fun onStart() {
         super.onStart()
         try {
+            if (searchIconChecks) {
+                SearchIconInstrumentationChecks(this).run()
+                finish(Activity.RESULT_OK, Bundle().apply { putString("result", "Search icon identity and recycling checks passed") })
+                return
+            }
+            if (fontSizeChecks) {
+                FontSizeInstrumentationChecks(this).run()
+                finish(Activity.RESULT_OK, Bundle().apply { putString("result", "Font-size persistence and appearance checks passed") })
+                return
+            }
             persistence()
             failedWrites()
             overlayIsolation()

@@ -23,6 +23,39 @@ First-use configuration checks:
 .\gradlew.bat :app:testDebugUnitTest --tests net.jooti.bareshell.LauncherConfigurationTest --tests net.jooti.bareshell.WelcomeStepTest
 ```
 
+Focused font-size checks:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --tests net.jooti.bareshell.LauncherSettingsTest --tests net.jooti.bareshell.AppearanceTest
+.\gradlew.bat :app:assembleDebug :app:lintDebug :app:assembleDebugAndroidTest
+```
+
+After installing both APKs on a disposable isolated emulator, run the font-size
+mode of the native runner:
+
+```powershell
+& $adb -s <isolated-device> shell am instrument -w -e font_size true net.jooti.bareshell.test/net.jooti.bareshell.FirstUseInstrumentation
+```
+
+Require `Font-size persistence and appearance checks passed` and instrumentation
+result code -1. This mode deliberately changes launcher settings/configuration:
+never run it on a personal/shared installation. It checks all five presets with
+both font families, Settings recreation/scroll retention, unchanged system
+resources, native dialog scaling, Search input/results/query restoration after
+a personalization broadcast, fresh-store persistence, and failed-save rollback
+with explicit error status. System-font-change checks temporarily change the
+isolated emulator's font scale and restore it afterward; System Sans Settings
+checks also exercise RTL layout. Expected text sizes use Android SP conversion rather
+than linear pixel multiplication; inflated theme dimensions allow pixel rounding.
+
+Repeat on API 26 and 36 with default and large Android font settings, portrait
+and landscape, and RTL. Newer isolated emulators are additional coverage only.
+Recheck reboot/process-death persistence, favorite-page lower viewport, long
+app/contact labels, the capped alphabet rail, welcome map/Start, wizard progress,
+task/calendar drafts and pickers, and system font/locale/night-mode changes.
+Ordinary labels must grow/wrap/scroll rather than shrink to hide clipping; touch
+targets must remain at least 48dp even with Extra Small.
+
 Focused calendar/compatibility checks:
 
 ```powershell
@@ -69,6 +102,27 @@ disposable installation on an isolated emulator, never a personal/shared device.
 ```
 
 Expect `First-use persistence and overlay checks passed` and instrumentation result code -1.
+
+### Search app icons
+
+Build debug and Android-test APKs, install both on a disposable isolated emulator
+with at least two apps with distinct icons, and run:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --tests net.jooti.bareshell.NameSearchTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+& $adb -s <isolated-device> shell am instrument -w -e search_icons true net.jooti.bareshell.test/net.jooti.bareshell.FirstUseInstrumentation
+```
+
+Require `Search icon identity and recycling checks passed` and instrumentation
+code -1. The runner gives two installed apps identical display names and checks
+that each Search row receives its own grayscale icon, with black/white contrast,
+logical-start placement, package-aware accessibility descriptions, and unchanged
+tap/hold callbacks. It checks icon replacement and clearing when recycling into
+another app, heading, contact, and no-match row; All Apps/Top Apps stay text-only.
+A removed component logs its icon failure and uses Android's default app icon.
+Recheck long names, RTL, large fonts, dark/light/colored themes, scrolling, rapid
+query replacement, returning from launched apps, and leaving Search while icons
+load on API 26 and API 36. Icon loading must not block filtering or steal gestures.
 
 ### Release automation
 

@@ -4,6 +4,9 @@ internal val listCountOptions = listOf(5, 10, 15, 20, 30, 50)
 
 internal enum class AppearanceTheme { SYSTEM, DARK, LIGHT, GREEN, GRAY }
 internal enum class AppearanceFont { MONOSPACE, SYSTEM }
+internal enum class AppearanceFontSize(val scale: Float) {
+    EXTRA_SMALL(.75f), SMALL(.90f), DEFAULT(1f), LARGE(1.15f), EXTRA_LARGE(1.30f);
+}
 internal enum class CalendarDateFormat(val pattern: String?) {
     MONTH_DAY("MM/dd"), DAY_MONTH("dd/MM"), MONTH_DAY_YEAR("MM/dd/yyyy"),
     DAY_MONTH_YEAR("dd/MM/yyyy"), YEAR_MONTH_DAY("yyyy-MM-dd"),
@@ -21,6 +24,7 @@ internal data class LauncherSettings(
     val writeCalendar: CalendarIdentity? = null,
     val dateFormat: CalendarDateFormat = CalendarDateFormat.MONTH_DAY,
     val weekday: CalendarWeekday = CalendarWeekday.SHORT,
+    val appearanceFontSize: AppearanceFontSize = AppearanceFontSize.DEFAULT,
 ) {
     init {
         require(topAppsCount in listCountOptions && closeContactsCount in listCountOptions)
@@ -47,6 +51,8 @@ internal fun readSettings(values: Map<String, *>): SettingsRead {
         AppearanceTheme.entries.firstOrNull { it.name == values["appearance_theme"] } ?: return SettingsRead.Invalid
     val font = if ("appearance_font" !in values) AppearanceFont.MONOSPACE else
         AppearanceFont.entries.firstOrNull { it.name == values["appearance_font"] } ?: return SettingsRead.Invalid
+    val fontSize = if ("appearance_font_size" !in values) AppearanceFontSize.DEFAULT else
+        AppearanceFontSize.entries.firstOrNull { it.name == values["appearance_font_size"] } ?: return SettingsRead.Invalid
     val dateSystem = if ("date_system" in values) values["date_system"] else "device"
     if (dateSystem !is String || !dateSystem.matches(Regex("[a-z][a-z0-9-]{0,39}"))) return SettingsRead.Invalid
     val calendarKeys = setOf("calendar_id", "calendar_account", "calendar_account_type")
@@ -74,7 +80,7 @@ internal fun readSettings(values: Map<String, *>): SettingsRead {
         CalendarDateFormat.entries.firstOrNull { it.name == values["date_format"] } ?: return SettingsRead.Invalid
     val weekday = if ("calendar_weekday" !in values) CalendarWeekday.SHORT else
         CalendarWeekday.entries.firstOrNull { it.name == values["calendar_weekday"] } ?: return SettingsRead.Invalid
-    return SettingsRead.Ready(LauncherSettings(apps, contacts, theme, font, calendars, dateSystem, writeCalendar, format, weekday))
+    return SettingsRead.Ready(LauncherSettings(apps, contacts, theme, font, calendars, dateSystem, writeCalendar, format, weekday, fontSize))
 }
 
 private fun readCalendarIdentity(values: Map<String, *>, prefix: String): CalendarIdentity? {

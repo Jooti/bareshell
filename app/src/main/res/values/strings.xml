@@ -107,6 +107,15 @@
     <string name="theme_explanation">System follows device colors.</string>
     <string name="font_title">Font</string>
     <string name="font_explanation">Text style.</string>
+    <string name="font_size_title">Font size</string>
+    <string name="font_size_explanation">Relative to Android’s font size. Default keeps the device size.</string>
+    <string name="font_size_extra_small">Extra Small</string>
+    <string name="font_size_small">Small</string>
+    <string name="font_size_default">Default</string>
+    <string name="font_size_large">Large</string>
+    <string name="font_size_extra_large">Extra Large</string>
+    <string name="font_size_option">%1$s · %2$s</string>
+    <string name="search_app_identity">%1$s · %2$s</string>
     <string name="default_home_set">Set as default Home</string>
     <string name="default_home_current">Default Home: BareShell</string>
     <string name="default_home_not_now">Not now</string>

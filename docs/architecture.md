@@ -22,12 +22,13 @@ JVM tests mirror that package in
 | `LauncherConfiguration`, `ConfigurationStore` | Typed pages/gestures, wizard progression, validated private configuration. |
 | `GestureInput`, `GestureRecognition` | Blank-space hit testing, pointer tracking, swipes, and optional foreground shake. |
 | `LauncherPages`, `AlphabetIndex` | Cached text lists, Search input/results, mutually exclusive details/hold options, and alphabet rails. |
+| `SearchAppIcon` | Component-specific grayscale Search app icons with a thin black outline and white backing for contrast. |
 | `AppRepository`, `AppRankingStore`, ranking/frequency models | Eligible apps, additive public usage points, and private package adjustments. |
 | `ContactRepository`, catalog/actions/history models | Permission-aware contacts, validated handoffs, local interaction scoring. |
 | `TasksPage`, `LauncherTask`, `TaskStore` | Compact task details/actions, separate drafts, pure transition rules, revision-checked SQLite. |
 | `CalendarPage`, `CalendarRepository`, `CalendarModel`, `CalendarDates` | Native agenda/editor, permission-aware provider instances and writes, pure local-day grouping, ICU date display/input. |
 | `PageCache`, `PageCacheStore` | Cache keys, invalidation, and private app/contact snapshots. |
-| `SettingsActivity`, `SettingsStore`, `LauncherSettings` | Retained settings work, durable preferences, separate theme/font controls. |
+| `SettingsActivity`, `SettingsStore`, `LauncherSettings` | Retained settings work, durable preferences, separate theme/font/font-size controls. |
 | `LauncherAppearance`, `AppearancePalette`, `TextViews` | Native themes, previews, palette resolution, and shared text/touch styling. |
 
 ## Work and lifecycle
@@ -35,6 +36,14 @@ JVM tests mirror that package in
 Catalog/filter work is off the UI thread. Activity-owned generation checks
 prevent obsolete results from updating the current page. Contact details are
 loaded lazily and revalidated after external returns.
+
+Search app rows load their actual launcher-activity icons on a page-owned worker
+and keep at most 64 small bitmaps in memory. Names are not icon cache keys, so
+same-name apps remain distinct. Icons are 28dp, grayscale, outlined, and placed
+at the text's logical start without separate click/accessibility targets.
+Search app descriptions include package names for screen-reader disambiguation.
+Recycled headings, contact rows, and other pages explicitly clear icons.
+Disposal shuts down the worker and clears its cache; no icons are persisted.
 
 App/contact catalog work and ranking writes share a serial worker across
 Activity recreation. Accepted adjustments are not replayed, and pending writes
@@ -61,6 +70,14 @@ edits require Save or Discard and retain navigation protection.
 Settings retains application-context work across recreation. A successful
 durable save updates the UI and broadcasts personalization changes within the
 package. Failed writes keep the previous appearance and report failure.
+
+Both Activities attach a launcher-local configuration context for non-default
+font sizes, before the framework accesses Activity resources. Only fontScale is
+overridden, relative to unmodified application/system resources; Default uses
+the original context. Native SP text, theme-sized inputs, and dialogs therefore
+share Android's font scaling, including nonlinear scaling on newer releases.
+Application resources and external/system UI remain untouched. Font-size changes
+reuse appearance recreation and existing transient state restoration.
 
 Calendar provider work shares a serial application-context worker. Page
 generations discard obsolete results. Provider observation is foreground-only;
